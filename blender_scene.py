@@ -51,10 +51,7 @@ for f in frames:
   phase=(j%37)*.17;swirl=.055*sin(t*2.1+phase);compression=1-.115*squeeze
   o.location=(x*compression-swirl*y,y*compression+swirl*x,z+.045*abs(sin(t*3.2+phase))+.018*sin(t*5+phase));o.keyframe_insert(data_path='location',frame=f)
  for o in paddles:o.keyframe_insert(data_path='rotation_euler',frame=f)
-for o in [b[0] for b in balls]+paddles:
- if o.animation_data:
-  for fc in o.animation_data.action.fcurves:
-   for kp in fc.keyframe_points:kp.interpolation='BEZIER'
+# Keep Blender's default keyframe interpolation for cross-version compatibility.
 bpy.ops.object.camera_add(location=(0,-8.7,13.8));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,.25))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=48;scene.camera=cam
 def area(name,loc,power,size,color,target=(0,0,0)):
  bpy.ops.object.light_add(type='AREA',location=loc);l=bpy.context.object;l.name=name;l.data.energy=power;l.data.shape='DISK';l.data.size=size;l.data.color=color;l.rotation_euler=(Vector(target)-l.location).to_track_quat('-Z','Y').to_euler()
