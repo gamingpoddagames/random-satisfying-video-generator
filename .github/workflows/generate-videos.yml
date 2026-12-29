@@ -21,13 +21,13 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri
       - name: Render Blender 3D frames
         env:
           OUTPUT_FILE: output/marble-crusher-3d.mp4
         run: |
           mkdir -p output/frames
-          blender -b -t 2 --python blender_scene.py
+          LIBGL_ALWAYS_SOFTWARE=1 blender -b -t 2 --python blender_scene.py
       - name: Encode PNG frames to MP4
         run: |
           ffmpeg -y -framerate 24 -i output/frames/frame_%04d.png \
