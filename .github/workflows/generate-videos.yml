@@ -22,16 +22,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg
-      - name: Render Blender 3D marble crusher
+      - name: Render Blender 3D frames
         env:
           OUTPUT_FILE: output/marble-crusher-3d.mp4
         run: |
-          mkdir -p output
+          mkdir -p output/frames
           blender -b -t 2 --python blender_scene.py
+      - name: Encode PNG frames to MP4
+        run: |
+          ffmpeg -y -framerate 24 -i output/frames/frame_%04d.png \
+            -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p \
+            -movflags +faststart output/marble-crusher-3d.mp4
+          test -s output/marble-crusher-3d.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/marble-crusher-3d.mp4
       - name: Upload rendered MP4
         uses: actions/upload-artifact@v4
         with:
           name: marble-crusher-3d-${{ github.run_number }}
-          path: output/*.mp4
+          path: output/marble-crusher-3d.mp4
           if-no-files-found: error
           retention-days: 14
