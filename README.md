@@ -1,32 +1,26 @@
 # Random Satisfying Video Generator
 
-A GitHub Actions-powered generator that creates randomized vertical MP4 videos of colourful balls bouncing and colliding inside a dark circular arena with rotating mechanical crusher arms.
+Generates randomized vertical videos inspired by the supplied marble-crusher reference: a dark background, a white circular arena, hundreds of glossy coloured marbles, and two opposing steel paddles driven by visible side gears.
 
 ## Output
-- 9:16 vertical (720 × 1280), 24 FPS, H.264 MP4
-- 15–30 seconds per video
-- Randomized ball count, colours, launch directions, speeds and physics seeds
-- No stock footage or paid API required
+- 720 × 1280 (9:16), 24 FPS, H.264 MP4 + AAC mechanical sound effects
+- 8–30 seconds per video
+- 590–660 packed marbles per video
+- Random seeds, marble colour regions, initial movement and paddle phase
+- Procedural physics: marble-to-marble contacts, circular wall and moving paddle collisions
 
-## Automatic schedule
-GitHub Actions runs daily at **04:00 UTC (09:30 Sri Lanka time)** and generates 5 videos.
+## GitHub Actions
+- Scheduled daily at 04:00 UTC (09:30 Sri Lanka time), generating 3 videos.
+- Manual runs: Actions → Generate Random Satisfying Videos → Run workflow.
+- Choose 1–10 videos and 8–30 seconds.
+- Download the generated MP4s from the workflow run's Artifacts section (kept 14 days).
 
-## Generate manually
-1. Open the **Actions** tab.
-2. Select **Generate Random Satisfying Videos**.
-3. Press **Run workflow**.
-4. Choose 1–10 videos and a duration of 15–30 seconds.
-5. Download the **satisfying-videos** artifact from the completed run.
-
-## Run locally
-Requires Python 3.11+, FFmpeg and dependencies from requirements.txt.
-
+## Local run
+Requires Python 3.11+, FFmpeg, and:
 ```bash
 pip install -r requirements.txt
 python generator.py
 ```
+Outputs are written to `output/`.
 
-Videos are saved in `output/`. Each run uses fresh random seeds.
-
-## Current visual style
-This first release is a procedural 2D/2.5D physics-style animation, not a photorealistic Blender render. Generated MP4 files are stored as GitHub Actions artifacts for 14 days.
+This is a custom procedural 2D/2.5D physics simulation, not a photorealistic 3D render. Each output is newly randomized and is not a copy of the reference clip.
