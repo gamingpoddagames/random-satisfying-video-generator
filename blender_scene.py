@@ -9,7 +9,11 @@ scene=bpy.context.scene
 scene.render.engine='BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items.keys() else 'BLENDER_EEVEE'
 scene.render.resolution_x=540; scene.render.resolution_y=960; scene.render.resolution_percentage=100
 scene.render.fps=24; scene.frame_start=1; scene.frame_end=192
-FRAME_DIR=os.path.join(os.path.dirname(OUT),'frames')\nos.makedirs(FRAME_DIR,exist_ok=True)\nscene.render.image_settings.file_format='PNG'; scene.render.image_settings.color_mode='RGB'; scene.render.filepath=os.path.join(FRAME_DIR,'frame_')
+FRAME_DIR=os.path.join(os.path.dirname(OUT),'frames')
+os.makedirs(FRAME_DIR,exist_ok=True)
+scene.render.image_settings.file_format='PNG'
+scene.render.image_settings.color_mode='RGB'
+scene.render.filepath=os.path.join(FRAME_DIR,'frame_')
 scene.view_settings.view_transform='AgX'
 def mat(name,color,metal=0.0,rough=.25):
  m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
