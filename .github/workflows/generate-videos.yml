@@ -1,0 +1,49 @@
+name: Generate Random Satisfying Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: Number of videos to generate (1-10)
+        required: false
+        default: "5"
+      duration:
+        description: Video duration in seconds (15-30)
+        required: false
+        default: "20"
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Generate videos
+        env:
+          VIDEO_COUNT: ${{ github.event.inputs.count || '5' }}
+          VIDEO_DURATION: ${{ github.event.inputs.duration || '20' }}
+        run: python generator.py
+      - name: Upload MP4 videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: satisfying-videos-${{ github.run_number }}
+          path: output/*.mp4
+          if-no-files-found: error
+          retention-days: 14
