@@ -1,44 +1,38 @@
 name: Generate Random Satisfying Videos
-
 on:
+  workflow_dispatch:
   push:
     paths:
-      - 'blender_scene.py'
       - '.github/workflows/generate-videos.yml'
-  workflow_dispatch:
+      - 'generator.py'
   schedule:
     - cron: '0 4 * * *'
-
 permissions:
   contents: read
-
 jobs:
-  render:
+  generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender and FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri
-      - name: Render Blender 3D frames
-        env:
-          OUTPUT_FILE: output/marble-crusher-3d.mp4
-        run: |
-          mkdir -p output/frames
-          LIBGL_ALWAYS_SOFTWARE=1 blender -b -t 2 --python blender_scene.py
-      - name: Encode PNG frames to MP4
-        run: |
-          ffmpeg -y -framerate 24 -i output/frames/frame_%04d.png \
-            -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p \
-            -movflags +faststart output/marble-crusher-3d.mp4
-          test -s output/marble-crusher-3d.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/marble-crusher-3d.mp4
-      - name: Upload rendered MP4
-        uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: marble-crusher-3d-${{ github.run_number }}
-          path: output/marble-crusher-3d.mp4
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install numpy pillow
+      - name: Generate procedural physics video
+        env:
+          VIDEO_COUNT: '1'
+          VIDEO_DURATION: '8'
+        run: |
+          python -m py_compile generator.py
+          python generator.py
+          for f in output/*.mp4; do
+            test -s "$f"
+            ffprobe -v error -show_entries format=duration,size "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marble-crusher-videos
+          path: output/*.mp4
           if-no-files-found: error
-          retention-days: 14
